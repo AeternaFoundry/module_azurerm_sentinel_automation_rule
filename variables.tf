@@ -87,6 +87,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.sentinel_automation_rules : (
+        v.triggers_on == null || (contains(["Alerts", "Incidents"], v.triggers_on))
+      )
+    ])
+    error_message = "must be one of: Alerts, Incidents"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_automation_rules : (
+        v.triggers_when == null || (contains(["Created", "Updated"], v.triggers_when))
+      )
+    ])
+    error_message = "must be one of: Created, Updated"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_automation_rules : (
         v.condition_json == null || (can(jsondecode(v.condition_json)))
       )
     ])
@@ -127,6 +143,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.sentinel_automation_rules : (
+        v.action_incident == null || alltrue([for item in v.action_incident : (item.status == null || (contains(["Active", "Closed", "New"], item.status)))])
+      )
+    ])
+    error_message = "must be one of: Active, Closed, New"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_automation_rules : (
         v.action_incident == null || alltrue([for item in v.action_incident : (item.classification_comment == null || (length(item.classification_comment) > 0))])
       )
     ])
@@ -139,6 +163,14 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_automation_rules : (
+        v.action_incident == null || alltrue([for item in v.action_incident : (item.severity == null || (contains(["High", "Informational", "Low", "Medium"], item.severity)))])
+      )
+    ])
+    error_message = "must be one of: High, Informational, Low, Medium"
   }
   validation {
     condition = alltrue([
@@ -156,6 +188,6 @@ EOT
     ])
     error_message = "must be a valid UUID"
   }
-  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
