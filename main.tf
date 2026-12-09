@@ -41,5 +41,15 @@ resource "azurerm_sentinel_automation_rule" "sentinel_automation_rules" {
       tenant_id    = action_playbook.value.tenant_id
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

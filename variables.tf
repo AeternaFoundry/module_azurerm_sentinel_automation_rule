@@ -28,6 +28,11 @@ Optional:
         - logic_app_id (required)
         - order (required)
         - tenant_id (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -59,6 +64,12 @@ EOT
       order        = number
       tenant_id    = optional(string)
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
